@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Air Quality Monitor</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family:'Inter', sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #f0f9ff);
+}
+
+.app {
+    max-width:420px;
+    margin:auto;
+    padding:15px;
+}
+
+.header {
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+}
+
+/* Tabs */
+.tabs {
+    display:flex;
+    gap:5px;
+    margin:10px 0;
+}
+
+.tab {
+    flex:1;
+    padding:10px;
+    text-align:center;
+    background:#ddd;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.active {
+    background:#2a5298;
+    color:white;
+}
+
+/* Screens with slide */
+.screen {
+    display:none;
+    animation: slideIn 0.5s ease;
+}
+
+.show { display:block; }
+
+@keyframes slideIn {
+    from { transform:translateX(40px); opacity:0; }
+    to { transform:translateX(0); opacity:1; }
+}
+
+/* Glass cards */
+.card {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(12px);
+    border-radius:16px;
+    padding:15px;
+    margin-bottom:12px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+    border:1px solid rgba(255,255,255,0.3);
+    transition:0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px) scale(1.02);
+}
+
+/* AQI */
+.big {
+    font-size:30px;
+    font-weight:600;
+    text-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.good { color:green; }
+.moderate { color:orange; }
+.danger { color:red; }
+
+/* Grid */
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+/* Team styles */
+.team-list {
+    list-style:none;
+    padding:0;
+}
+
+.team-list li {
+    padding:10px;
+    margin:8px 0;
+    background: rgba(255,255,255,0.4);
+    border-radius:10px;
+    text-align:center;
+    transition:0.3s;
+    animation: fadeUp 0.6s ease;
+}
+
+.team-list li:hover {
+    transform: scale(1.05);
+    background:#2a5298;
+    color:white;
+}
+
+.team-list li:nth-child(1){animation-delay:0.1s;}
+.team-list li:nth-child(2){animation-delay:0.2s;}
+.team-list li:nth-child(3){animation-delay:0.3s;}
+.team-list li:nth-child(4){animation-delay:0.4s;}
+.team-list li:nth-child(5){animation-delay:0.5s;}
+
+@keyframes fadeUp {
+    from { transform:translateY(20px); opacity:0; }
+    to { transform:translateY(0); opacity:1; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">🌫 Smart Air Quality Monitor</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab('home', this)">Dashboard</div>
+    <div class="tab" onclick="showTab('system', this)">System</div>
+    <div class="tab" onclick="showTab('team', this)">Team</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="home" class="screen show">
+
+<div class="card">
+<h3>AQI</h3>
+<div id="aqi" class="big">--</div>
+<div id="status">Loading...</div>
+</div>
+
+<div class="grid">
+<div class="card">PM2.5<br><b id="pm25">--</b></div>
+<div class="card">PM10<br><b id="pm10">--</b></div>
+<div class="card">CO₂<br><b id="co2">--</b></div>
+<div class="card">NO₂<br><b id="no2">--</b></div>
+</div>
+
+<div class="card">
+<h3>PM2.5 Trend</h3>
+<canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<!-- SYSTEM -->
+<div id="system" class="screen">
+<div class="card">
+<h3>System Status</h3>
+<p>Sprinkler: <b id="sprinkler">OFF</b></p>
+<p>Fan: <b id="fan">OFF</b></p>
+<p>Alerts: ACTIVE</p>
+</div>
+</div>
+
+<!-- TEAM -->
+<div id="team" class="screen">
+<div class="card">
+<h3>Project Team</h3>
+
+<ul class="team-list">
+<li>VAJJHA SAI KRISHNA</li>
+<li>UPPALAPATI DANY</li>
+<li>UPPU MANJUNATH</li>
+<li>VADLAMANNATI SAI SRIKAR</li>
+<li>VALAPA NAGA SIVA KRISHNA</li>
+</ul>
+
+<hr style="margin:15px 0;">
+
+<p style="text-align:center; font-weight:600;">
+Course Instructor
+</p>
+
+<p style="text-align:center; font-size:14px;">
+Mr. Nuti Raju
+</p>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let chart;
+let dataPoints = [];
+
+function showTab(id, el){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+ document.getElementById(id).classList.add('show');
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ el.classList.add('active');
+}
+
+function loadData(){
+
+ let pm25=Math.floor(Math.random()*200);
+ let pm10=Math.floor(Math.random()*300);
+ let co2=Math.floor(Math.random()*1000);
+ let no2=Math.floor(Math.random()*100);
+ let aqi=pm25;
+
+ document.getElementById("pm25").innerText=pm25;
+ document.getElementById("pm10").innerText=pm10;
+ document.getElementById("co2").innerText=co2;
+ document.getElementById("no2").innerText=no2;
+ document.getElementById("aqi").innerText=aqi;
+
+ let status=document.getElementById("status");
+
+ if(aqi<50){
+     status.innerText="Good";
+     status.className="good";
+     sprinkler.innerText="OFF";
+     fan.innerText="OFF";
+ }
+ else if(aqi<100){
+     status.innerText="Moderate";
+     status.className="moderate";
+ }
+ else{
+     status.innerText="Unhealthy";
+     status.className="danger";
+     sprinkler.innerText="ON";
+     fan.innerText="ON";
+ }
+
+ // GRAPH UPDATE
+ dataPoints.push(pm25);
+ if(dataPoints.length > 10) dataPoints.shift();
+
+ let labels = dataPoints.map((_,i)=>i+1);
+
+ if(chart) chart.destroy();
+
+ chart = new Chart(document.getElementById("chart"), {
+     type:'line',
+     data:{
+         labels: labels,
+         datasets:[{
+             label:"PM2.5 Trend",
+             data: dataPoints,
+             borderWidth:2,
+             fill:true
+         }]
+     }
+ });
+
+}
+
+// initial load
+loadData();
+
+// AUTO REFRESH EVERY 5 SECONDS
+setInterval(loadData, 5000);
+
+</script>
+
+</body>
+</html>
